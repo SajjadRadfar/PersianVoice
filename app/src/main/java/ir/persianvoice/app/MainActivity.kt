@@ -43,7 +43,7 @@ private fun PersianVoiceScreen() {
     var text by remember { mutableStateOf("سلام! به پرشین‌وُیس خوش آمدید. این صدا به‌صورت کاملاً آفلاین تولید می‌شود.") }
     var selectedVoice by remember { mutableStateOf(AvaPersianVoice.PARISA) }
     // Slightly relaxed neural duration is a safe natural-speech starting point.
-    var speechRate by remember { mutableStateOf(0.95f) }
+    var speechRate by remember { mutableStateOf(1.0f) }
     var ready by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
