@@ -42,6 +42,8 @@ private fun PersianVoiceScreen() {
 
     var text by remember { mutableStateOf("سلام! به پرشین‌وُیس خوش آمدید. این صدا به‌صورت کاملاً آفلاین تولید می‌شود.") }
     var selectedVoice by remember { mutableStateOf(AvaPersianVoice.PARISA) }
+    // Slightly relaxed neural duration is a safe natural-speech starting point.
+    var speechRate by remember { mutableStateOf(0.95f) }
     var ready by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
@@ -87,6 +89,16 @@ private fun PersianVoiceScreen() {
                 RadioButton(selected = selectedVoice == AvaPersianVoice.MANA, onClick = { selectedVoice = AvaPersianVoice.MANA })
                 Text("مانا")
             }
+
+            Text("سرعت و آهنگ گفتار")
+            Text("${"%.2f".format(java.util.Locale.US, speechRate)}×  ·  سرعت کمتر، مکث و وضوح بیشتر", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = speechRate,
+                onValueChange = { speechRate = it },
+                valueRange = 0.85f..1.10f,
+                steps = 4,
+                enabled = !speaking && !busy
+            )
 
             Text(status, style = MaterialTheme.typography.bodyMedium)
             if (progressText.isNotBlank()) Text(progressText, style = MaterialTheme.typography.bodySmall)
@@ -138,7 +150,7 @@ private fun PersianVoiceScreen() {
                                 withContext(Dispatchers.IO) {
                                     val settings = SettingsState(
                                         persianVoice = selectedVoice,
-                                        speed = 1.0f,
+                                        speed = speechRate,
                                         enableEnglishVoice = false
                                     )
                                     val sentences = PersianTextNormalizer.splitSentences(text)
@@ -151,6 +163,10 @@ private fun PersianVoiceScreen() {
                                         )
                                         if (samples.isNotEmpty() && !cancelled.get()) {
                                             playSamples(samples, cancelled)
+                                            // A short inter-sentence pause restores more natural phrasing.
+                                            if (sentence != sentences.lastOrNull() && !cancelled.get()) {
+                                                Thread.sleep(130)
+                                            }
                                         }
                                     }
                                 }
