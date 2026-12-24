@@ -35,13 +35,13 @@ class ModelInstaller(context: Context) {
             ),
             ModelAsset(
                 "g2p_encoder.onnx",
-                "https://raw.githubusercontent.com/mallah yari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_encoder.onnx".replace("mallah yari", "mallahyari"),
+                "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_encoder.onnx",
                 3_459_754L,
-                "ec31238d72af9ff64ad26779ea76557528a6603c535cfdb72308f8256fbf48c2"
+                "aa22db88525e657f1c1d44ba55ebb1e7e08d8693dcc6a5a22a5c053b518a600f"
             ),
             ModelAsset(
                 "g2p_decoder.onnx",
-                "https://raw.githubusercontent.com/mallah yari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_decoder.onnx".replace("mallah yari", "mallahyari"),
+                "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_decoder.onnx",
                 5_305_604L,
                 "c5ee6f6070edf5a653257f2bd321910321a0b3600a7b52b93348512e57683351"
             )
