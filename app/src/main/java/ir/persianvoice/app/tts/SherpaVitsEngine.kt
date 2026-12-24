@@ -42,23 +42,23 @@ class SherpaVitsEngine(
             check(it.isDirectory) { "پوشه داده‌های مدل موجود نیست." }
         }
         close()
-        val vits = OfflineTtsVitsModelConfig(
-            model = modelFile.absolutePath,
-            tokens = tokensFile.absolutePath,
-            dataDir = modelDataDir?.absolutePath ?: "",
-        )
-        tts = OfflineTts(
-            config = OfflineTtsConfig(
-                model = OfflineTtsModelConfig(
-                    vits = vits,
-                    numThreads = threads.coerceIn(1, 4),
-                    debug = false,
-                    provider = "cpu",
-                ),
-                maxNumSentences = 1,
-                silenceScale = 0.2f,
-            )
-        )
+        val vits = OfflineTtsVitsModelConfig.builder()
+            .setModel(modelFile.absolutePath)
+            .setTokens(tokensFile.absolutePath)
+            .setDataDir(modelDataDir?.absolutePath ?: "")
+            .build()
+        val model = OfflineTtsModelConfig.builder()
+            .setVits(vits)
+            .setNumThreads(threads.coerceIn(1, 4))
+            .setDebug(false)
+            .setProvider("cpu")
+            .build()
+        val config = OfflineTtsConfig.builder()
+            .setModel(model)
+            .setMaxNumSentences(1)
+            .setSilenceScale(0.2f)
+            .build()
+        tts = OfflineTts(config)
     }
 
     /**
@@ -74,17 +74,15 @@ class SherpaVitsEngine(
     ): SpeechAudio {
         require(phonemizedInput.isNotBlank()) { "متن ورودی خالی است." }
         val engine = checkNotNull(tts) { "موتور VITS هنوز بارگذاری نشده است." }
-        require(speakerId in 0 until engine.numSpeakers()) {
+        require(speakerId in 0 until engine.numSpeakers) {
             "شناسه گوینده خارج از محدوده مدل است."
         }
-        val audio = engine.generateWithConfig(
-            text = phonemizedInput,
-            config = GenerationConfig(
-                sid = speakerId,
-                speed = speed.coerceIn(0.5f, 2.0f),
-                silenceScale = 0.2f,
-            ),
-        )
+        val generation = GenerationConfig().apply {
+            setSid(speakerId)
+            setSpeed(speed.coerceIn(0.5f, 2.0f))
+            setSilenceScale(0.2f)
+        }
+        val audio = engine.generateWithConfig(phonemizedInput, generation)
         check(audio.samples.isNotEmpty() && audio.sampleRate > 0) {
             "مدل خروجی صوتی معتبری تولید نکرد."
         }
@@ -94,7 +92,7 @@ class SherpaVitsEngine(
     @Synchronized
     fun speakerCount(): Int = checkNotNull(tts) {
         "موتور VITS هنوز بارگذاری نشده است."
-    }.numSpeakers()
+    }.numSpeakers
 
     @Synchronized
     override fun close() {
