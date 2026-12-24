@@ -1,0 +1,31 @@
+name: Persian TTS Data Tooling
+
+on:
+  push:
+    branches: [research/persian-tts-training]
+    paths:
+      - 'training/**'
+      - '.github/workflows/training-data-check.yml'
+  pull_request:
+    paths:
+      - 'training/**'
+      - '.github/workflows/training-data-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validator dependencies
+        run: python -m pip install -r training/requirements.txt
+      - name: Compile Python tools
+        run: python -m compileall -q training/scripts
+      - name: Check validator CLI
+        run: python training/scripts/validate_manifest.py --help
