@@ -41,6 +41,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // Isolated evaluation of Persian Piper/VITS models; not yet wired into the production UI.
+    implementation("com.github.k2-fsa:sherpa-onnx:v2.0.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
