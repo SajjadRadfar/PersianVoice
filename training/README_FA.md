@@ -17,6 +17,7 @@
 - [مقایسه نامزدهای مدل فارسی و تصمیم فعلی](docs/CANDIDATE_MODEL_REVIEW_FA.md)
 - [ممیزی Pocket-TTS v2 و محدودیت مجوز تجاری](docs/POCKET_TTS_V2_REVIEW_FA.md)
 - [بررسی فنی اتصال VITS به Android](../docs/ANDROID_VITS_PORT_SPIKE_FA.md)
+- [قرارداد دقیق frontend و tokenizer مدل Ali Fathi](../docs/ALI_FATHI_FRONTEND_CONTRACT_FA.md)
 - [برنامه آموزش مدل](docs/TRAINING_PLAN_FA.md)
 - [مجموعه ثابت ۱۰۰ جمله‌ای ارزیابی](evaluation/benchmark_fa.txt)
 - [فرم امتیازدهی کور شنیداری](evaluation/listening_scores.example.csv)
