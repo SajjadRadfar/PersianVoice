@@ -24,8 +24,7 @@ class ModelInstaller(context: Context) {
     private val modelDir = File(context.applicationContext.filesDir, "persianvoice/models")
 
     companion object {
-        // Model checksums are taken from the upstream model metadata or calculated from
-        // the exact upstream GitHub binary blobs. Do not edit these without re-verification.
+        // Expected hashes must be independently verified against the exact upstream bytes.
         val ASSETS = listOf(
             ModelAsset(
                 "tiny-ava-v2.onnx",
@@ -71,11 +70,18 @@ class ModelInstaller(context: Context) {
 
             val partial = File(modelDir, "${asset.fileName}.part")
             downloadOne(asset, partial, onProgress)
-            check(partial.length() == asset.sizeBytes) {
-                "حجم فایل ${asset.fileName} با مقدار مورد انتظار برابر نیست."
+            val actualSize = partial.length()
+            if (actualSize != asset.sizeBytes) {
+                partial.delete()
+                error("حجم فایل ${asset.fileName} نادرست است: دریافت‌شده=$actualSize، موردانتظار=${asset.sizeBytes}")
             }
-            check(sha256(partial) == asset.sha256) {
-                "اعتبارسنجی SHA-256 فایل ${asset.fileName} ناموفق بود."
+            val actualHash = sha256(partial)
+            if (!actualHash.equals(asset.sha256, ignoreCase = true)) {
+                partial.delete()
+                error(
+                    "SHA-256 فایل ${asset.fileName} تطبیق ندارد. " +
+                        "مقدار واقعی=$actualHash ؛ مقدار مرجع=${asset.sha256}؛ فایل ناقص حذف شد."
+                )
             }
             if (destination.exists()) destination.delete()
             check(partial.renameTo(destination)) { "ذخیره نهایی ${asset.fileName} ناموفق بود." }
@@ -88,16 +94,20 @@ class ModelInstaller(context: Context) {
         onProgress: (DownloadProgress) -> Unit
     ) {
         var offset = if (partial.exists()) partial.length() else 0L
-        if (offset > asset.sizeBytes) {
+        if (offset >= asset.sizeBytes) {
             partial.delete()
             offset = 0L
         }
+
         val connection = (URL(asset.url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 45_000
             instanceFollowRedirects = true
             requestMethod = "GET"
             setRequestProperty("User-Agent", "PersianVoice-Android")
+            // Prevent transparent content compression from changing the bytes being hashed.
+            setRequestProperty("Accept-Encoding", "identity")
+            setRequestProperty("Cache-Control", "no-cache")
             if (offset > 0L) setRequestProperty("Range", "bytes=${offset}-")
         }
 
@@ -107,18 +117,18 @@ class ModelInstaller(context: Context) {
                 "دانلود فقط از HTTPS مجاز است."
             }
             val code = connection.responseCode
+            val contentRange = connection.getHeaderField("Content-Range") ?: ""
             val append = offset > 0L && code == HttpURLConnection.HTTP_PARTIAL &&
-                (connection.getHeaderField("Content-Range") ?: "").startsWith("bytes ${offset}-")
+                contentRange.startsWith("bytes ${offset}-")
             if (code != HttpURLConnection.HTTP_OK && !append) {
                 partial.delete()
                 error("سرور دانلود پاسخ معتبر نداد (HTTP $code).")
             }
             if (offset > 0L && !append) offset = 0L
 
-            val mode = if (append) true else false
             var downloaded = offset
             connection.inputStream.use { input ->
-                FileOutputStream(partial, mode).use { output ->
+                FileOutputStream(partial, append).use { output ->
                     val buffer = ByteArray(64 * 1024)
                     while (true) {
                         currentCoroutineContext().ensureActive()
@@ -127,11 +137,17 @@ class ModelInstaller(context: Context) {
                         output.write(buffer, 0, count)
                         downloaded += count
                         onProgress(DownloadProgress(asset.fileName, downloaded, asset.sizeBytes))
-                        check(downloaded <= asset.sizeBytes) { "حجم دانلود بیش از مقدار اعلام‌شده است." }
+                        check(downloaded <= asset.sizeBytes) {
+                            partial.delete()
+                            "حجم دانلود بیش از مقدار اعلام‌شده است."
+                        }
                     }
                     output.fd.sync()
                 }
             }
+        } catch (e: Exception) {
+            if (e !is kotlinx.coroutines.CancellationException) partial.delete()
+            throw e
         } finally {
             connection.disconnect()
         }
