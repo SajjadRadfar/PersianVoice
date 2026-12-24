@@ -14,6 +14,8 @@
 ## تصمیم‌های فعلی پژوهش
 
 - [ممیزی دیتاست‌ها و مدل پایه](docs/DATASET_AND_BASE_MODEL_AUDIT_FA.md)
+- [مقایسه نامزدهای مدل فارسی و تصمیم فعلی](docs/CANDIDATE_MODEL_REVIEW_FA.md)
+- [بررسی فنی اتصال VITS به Android](../docs/ANDROID_VITS_PORT_SPIKE_FA.md)
 - [برنامه آموزش مدل](docs/TRAINING_PLAN_FA.md)
 - [مجموعه ثابت ۱۰۰ جمله‌ای ارزیابی](evaluation/benchmark_fa.txt)
 - [فرم امتیازدهی کور شنیداری](evaluation/listening_scores.example.csv)
