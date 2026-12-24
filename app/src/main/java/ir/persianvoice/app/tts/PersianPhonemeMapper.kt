@@ -30,11 +30,13 @@ object PersianPhonemeMapper {
     val PHONE_SET: Set<String> = SYMBOLS.drop(17).toSet()
     val VOWELS: Set<String> = SYMBOLS.drop(46).toSet()
 
+    // Exact Repr. 1 -> IPA correspondence documented by persian-g2p-tiny.
+    // Do not collapse long vowels or the Persian flap: tiny-ava has dedicated symbols.
     val REPR1_TO_IPA: Map<Char, String> = mapOf(
-        'a' to "a", 'A' to "ɑ", 'e' to "e", 'o' to "o", 'i' to "i", 'u' to "u",
+        'a' to "æ", 'A' to "ɑː", 'e' to "e", 'o' to "o", 'i' to "iː", 'u' to "uː",
         'p' to "p", 'b' to "b", 't' to "t", 'd' to "d", 'k' to "k", 'g' to "ɡ", 'q' to "q", '?' to "ʔ",
         'f' to "f", 'v' to "v", 's' to "s", 'z' to "z", 'S' to "ʃ", 'Z' to "ʒ", ';' to "ʒ", 'x' to "x", 'h' to "h",
-        'C' to "tʃ", 'j' to "dʒ", 'm' to "m", 'n' to "n", 'l' to "l", 'r' to "r", 'y' to "j",
+        'C' to "tʃ", 'j' to "dʒ", 'm' to "m", 'n' to "n", 'l' to "l", 'r' to "ɾ", 'y' to "j",
     )
 
     data class TokenizedSentence(
