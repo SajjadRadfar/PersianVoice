@@ -15,6 +15,7 @@
 
 - [ممیزی دیتاست‌ها و مدل پایه](docs/DATASET_AND_BASE_MODEL_AUDIT_FA.md)
 - [مقایسه نامزدهای مدل فارسی و تصمیم فعلی](docs/CANDIDATE_MODEL_REVIEW_FA.md)
+- [ممیزی Pocket-TTS v2 و محدودیت مجوز تجاری](docs/POCKET_TTS_V2_REVIEW_FA.md)
 - [بررسی فنی اتصال VITS به Android](../docs/ANDROID_VITS_PORT_SPIKE_FA.md)
 - [برنامه آموزش مدل](docs/TRAINING_PLAN_FA.md)
 - [مجموعه ثابت ۱۰۰ جمله‌ای ارزیابی](evaluation/benchmark_fa.txt)
