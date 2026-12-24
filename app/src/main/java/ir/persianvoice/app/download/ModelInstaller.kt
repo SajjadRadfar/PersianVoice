@@ -70,6 +70,21 @@ class ModelInstaller(context: Context) {
             ) continue
 
             val partial = File(modelDir, "${asset.fileName}.part")
+            // A previous failed full download must not be resumed from EOF.
+            // Verify a complete .part file first; discard it if its checksum is wrong.
+            if (partial.isFile && partial.length() == asset.sizeBytes) {
+                if (sha256(partial) == asset.sha256) {
+                    if (destination.exists()) destination.delete()
+                    check(partial.renameTo(destination)) {
+                        "ذخیره نهایی ${asset.fileName} ناموفق بود."
+                    }
+                    continue
+                } else {
+                    check(partial.delete()) {
+                        "پاک‌سازی فایل ناقص ${asset.fileName} ناموفق بود."
+                    }
+                }
+            }
             downloadOne(asset, partial, onProgress)
             check(partial.length() == asset.sizeBytes) {
                 "حجم فایل ${asset.fileName} با مقدار مورد انتظار برابر نیست."
