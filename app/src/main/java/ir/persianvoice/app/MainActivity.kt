@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
                 },
                 onOpenTtsSettings = {
                     try {
-                        startActivity(Intent(Settings.ACTION_TTS_SETTINGS))
+                        startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
                     } catch (_: Exception) {
                         startActivity(Intent(Settings.ACTION_SETTINGS))
                     }
