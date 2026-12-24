@@ -43,7 +43,7 @@ class ModelInstaller(context: Context) {
                 "g2p_decoder.onnx",
                 "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_decoder.onnx",
                 5_305_604L,
-                "c5ee6f6070edf5a653257f2bd321910321a0b3600a7b52b93348512e57683351"
+                "8d6635098a78d9c3c6af4fb0d01f7b6a5f3d4396fc10b0e61959b384c237a4bc"
             )
         )
     }
