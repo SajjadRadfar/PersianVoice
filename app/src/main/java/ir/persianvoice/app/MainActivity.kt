@@ -154,7 +154,7 @@ private fun PersianVoiceScreen() {
                                         enableEnglishVoice = false
                                     )
                                     val sentences = PersianTextNormalizer.splitSentences(text)
-                                    for (sentence in sentences) {
+                                    for ((index, sentence) in sentences.withIndex()) {
                                         if (cancelled.get()) break
                                         val samples = engine.synthesizeSentence(
                                             sentence,
@@ -164,7 +164,7 @@ private fun PersianVoiceScreen() {
                                         if (samples.isNotEmpty() && !cancelled.get()) {
                                             playSamples(samples, cancelled)
                                             // A short inter-sentence pause restores more natural phrasing.
-                                            if (sentence != sentences.lastOrNull() && !cancelled.get()) {
+                                            if (index < sentences.lastIndex && !cancelled.get()) {
                                                 Thread.sleep(130)
                                             }
                                         }
