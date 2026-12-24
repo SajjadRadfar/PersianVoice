@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "policy": "deny-by-default",
+  "required_fields": [
+    "audio_path",
+    "text",
+    "speaker_id",
+    "dataset_id",
+    "source_id",
+    "license_id",
+    "commercial_use",
+    "derivatives_allowed",
+    "redistribution_allowed",
+    "consent_evidence",
+    "split"
+  ],
+  "allowed_splits": ["train", "validation", "test"],
+  "require_explicit_true": [
+    "commercial_use",
+    "derivatives_allowed",
+    "redistribution_allowed"
+  ],
+  "notes": [
+    "A public URL is not proof of permission to train on or redistribute a voice.",
+    "Review the upstream dataset license and speaker consent separately.",
+    "Do not use a dataset commercially until its exact version and terms are archived."
+  ]
+}
