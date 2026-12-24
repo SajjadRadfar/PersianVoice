@@ -98,7 +98,9 @@ class TinyAvaEngine private constructor(private val appContext: Context) {
             ttsSession = null
             isLoaded = false
         }
-    }\n\n    fun clearPhraseCache() {
+    }
+
+    fun clearPhraseCache() {
         phraseCache.evictAll()
     }
 
