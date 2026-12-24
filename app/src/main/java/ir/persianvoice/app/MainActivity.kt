@@ -163,10 +163,6 @@ private fun PersianVoiceScreen() {
                                         )
                                         if (samples.isNotEmpty() && !cancelled.get()) {
                                             playSamples(samples, cancelled)
-                                            // A short inter-sentence pause restores more natural phrasing.
-                                            if (index < sentences.lastIndex && !cancelled.get()) {
-                                                Thread.sleep(130)
-                                            }
                                         }
                                     }
                                 }
