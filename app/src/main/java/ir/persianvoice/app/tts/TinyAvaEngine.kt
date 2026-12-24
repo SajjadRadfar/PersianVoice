@@ -88,7 +88,17 @@ class TinyAvaEngine private constructor(private val appContext: Context) {
         return dir
     }
 
-    fun close() {\n        synchronized(lock) {\n            runCatching { g2pEncoder?.close() }; g2pEncoder = null\n            runCatching { g2pDecoder?.close() }; g2pDecoder = null\n            runCatching { ttsSession?.close() }; ttsSession = null\n            isLoaded = false\n        }\n    }\n\n    fun clearPhraseCache() {
+    fun close() {
+        synchronized(lock) {
+            runCatching { g2pEncoder?.close() }
+            g2pEncoder = null
+            runCatching { g2pDecoder?.close() }
+            g2pDecoder = null
+            runCatching { ttsSession?.close() }
+            ttsSession = null
+            isLoaded = false
+        }
+    }\n\n    fun clearPhraseCache() {
         phraseCache.evictAll()
     }
 
