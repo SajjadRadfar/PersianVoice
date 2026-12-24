@@ -60,3 +60,29 @@
 - محدودیت کیفیت اعلام‌شده از سوی سازنده: واکه‌های کوتاه در خط فارسی نوشته نمی‌شوند؛ نام‌های خاص، واژه‌های نادر و هم‌نگاره‌ها ممکن است اشتباه خوانده شوند. نرمال‌سازی و واژه‌نامهٔ کاربر برای محصول ضروری است.
 
 منابع بررسی: https://huggingface.co/alifthi/persian-TTS ، https://huggingface.co/alifthi/persian-TTS/tree/main/onnx ، https://huggingface.co/alifthi/persian-TTS/blob/main/speakers.json .
+
+
+## انتخاب لایهٔ اجرای اندروید
+
+برای اجرای ONNX روی Android، مسیر اجرایی پیشنهادی **sherpa-onnx OfflineTts با Piper/VITS** است؛ پروژهٔ رسمی نمونهٔ Kotlin/Android دارد و API آن برای چند گوینده و سرعت پخش طراحی شده است. در نمونهٔ رسمی، مدل Piper با `modelDir` و `modelName` بارگذاری می‌شود و متن از مسیر phonemizer عبور می‌کند.
+
+- مرجع Android Kotlin: https://github.com/k2-fsa/sherpa-onnx/tree/master/android/SherpaOnnxTtsEngine
+- فایل نمونهٔ موتور: https://github.com/k2-fsa/sherpa-onnx/blob/master/android/SherpaOnnxTtsEngine/app/src/main/java/com/k2fsa/sherpa/onnx/tts/engine/TtsEngine.kt
+- راهنمای Android: https://k2-fsa.github.io/sherpa/onnx/android/index.html
+
+### قرارداد مدل تأییدشده از metadata رسمی
+
+- sample rate: 22050 Hz
+- num_symbols: 256
+- num_speakers: 7
+- phoneme_type: espeak، voice: fa
+- speaker_id_map: fleurs=0، gptinformal=1، mana=2، psd_M04=3، psd_M12=4، psd_M27=5، psd_M40=6
+- ورودی مدل Piper: `input`، `input_lengths`، `scales` و `sid`.
+
+### تصمیم مجوزی
+
+نمونهٔ رسمی sherpa-onnx از `piper-phonemize` برای تبدیل متن به واج استفاده می‌کند. این وابستگی باید جداگانه از نظر مجوز GPL-3.0 و نحوهٔ توزیع در APK بررسی شود. صرف اینکه موتور inference تحت مجوز دیگری باشد، مجوز phonemizer را تغییر نمی‌دهد. تا روشن شدن این موضوع، ادغام آن در نسخهٔ تجاری متوقف می‌ماند. یک frontend جایگزین فقط در صورت داشتن مجوز سازگار و برابری واج‌به‌واج با مرجع پذیرفته خواهد شد.
+
+### نگاشت گوینده‌ها
+
+شناسهٔ 2 با نام mana یک نام گویندهٔ شناخته‌شده در مدل است؛ شناسه‌های 3 تا 6 با پیشوند PSD_M به‌عنوان نامزد صدای مرد در کاتالوگ ثبت شده‌اند، اما برچسب نهایی زن/مرد تنها پس از شنیدن نمونهٔ واقعی هر شناسه قطعی می‌شود. شناسه‌های 0 و 1 فعلاً جنسیت نامشخص دارند.
