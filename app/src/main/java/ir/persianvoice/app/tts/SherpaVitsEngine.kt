@@ -8,18 +8,20 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import java.io.File
 
 /**
- * Low-level adapter for Sherpa-ONNX VITS/Piper models.
+ * Low-level adapter for Sherpa-ONNX Piper/VITS models.
  *
- * The caller must pass text in the exact input representation expected by the
- * selected model (for Piper models, usually phonemes produced by the matching
- * Piper/eSpeak frontend). This class deliberately does not guess phoneme rules.
- * Keep model files outside the APK and install them only after checksum/license
- * validation by the model catalogue.
+ * Piper-compatible models receive NORMALIZED RAW TEXT here. Sherpa-ONNX uses
+ * the matching eSpeak-NG data directory and tokens.txt internally to perform
+ * phonemization. Do not pass hand-written IPA/phonemes unless a model's
+ * published contract explicitly requires that representation.
+ *
+ * The model, tokens.txt, and espeak-ng-data are installed outside the APK.
  */
 class SherpaVitsEngine(
     private val modelFile: File,
     private val tokensFile: File,
-    private val modelDataDir: File? = null,
+    /** Directory containing the model-compatible espeak-ng-data. */
+    private val espeakDataDir: File,
     private val threads: Int = 2,
 ) : AutoCloseable {
 
@@ -38,14 +40,15 @@ class SherpaVitsEngine(
         check(tokensFile.isFile && tokensFile.length() > 0L) {
             "فایل tokens.txt موجود یا معتبر نیست."
         }
-        modelDataDir?.let {
-            check(it.isDirectory) { "پوشه داده‌های مدل موجود نیست." }
+        check(espeakDataDir.isDirectory) {
+            "پوشه espeak-ng-data مدل موجود نیست."
         }
         close()
+
         val vits = OfflineTtsVitsModelConfig.builder()
             .setModel(modelFile.absolutePath)
             .setTokens(tokensFile.absolutePath)
-            .setDataDir(modelDataDir?.absolutePath ?: "")
+            .setDataDir(espeakDataDir.absolutePath)
             .build()
         val model = OfflineTtsModelConfig.builder()
             .setVits(vits)
@@ -62,17 +65,16 @@ class SherpaVitsEngine(
     }
 
     /**
-     * @param phonemizedInput Input already converted using this model's verified
-     * frontend/token inventory. Raw Persian text must not be passed blindly.
-     * @param speakerId Speaker index validated against numSpeakers().
+     * @param rawText Persian text, not manually phonemized text. The model's
+     * bundled eSpeak-NG frontend performs text-to-phoneme conversion.
      */
     @Synchronized
-    fun synthesize(
-        phonemizedInput: String,
+    fun synthesizeText(
+        rawText: String,
         speakerId: Int = 0,
         speed: Float = 1.0f,
     ): SpeechAudio {
-        require(phonemizedInput.isNotBlank()) { "متن ورودی خالی است." }
+        require(rawText.isNotBlank()) { "متن ورودی خالی است." }
         val engine = checkNotNull(tts) { "موتور VITS هنوز بارگذاری نشده است." }
         require(speakerId in 0 until engine.numSpeakers) {
             "شناسه گوینده خارج از محدوده مدل است."
@@ -82,7 +84,7 @@ class SherpaVitsEngine(
             setSpeed(speed.coerceIn(0.5f, 2.0f))
             setSilenceScale(0.2f)
         }
-        val audio = engine.generateWithConfig(phonemizedInput, generation)
+        val audio = engine.generateWithConfig(rawText, generation)
         check(audio.samples.isNotEmpty() && audio.sampleRate > 0) {
             "مدل خروجی صوتی معتبری تولید نکرد."
         }
