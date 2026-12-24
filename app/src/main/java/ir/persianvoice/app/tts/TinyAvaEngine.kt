@@ -242,7 +242,8 @@ class TinyAvaEngine private constructor(private val appContext: Context) {
 
         // Apply user custom pronunciation dictionary FIRST (so explicit overrides like Wi-Fi -> وای‌فای win)
         val dictMap = settings.customDictionary.associate { it.source to it.replacement }
-        var withCustom = cleanedRaw
+        // Apply curated pronunciation hints before user overrides and neural G2P.
+        var withCustom = PersianPronunciationLexicon.apply(cleanedRaw)
         if (dictMap.isNotEmpty()) {
             for ((src, dst) in dictMap.entries.sortedByDescending { it.key.length }) {
                 if (src.isBlank()) continue
