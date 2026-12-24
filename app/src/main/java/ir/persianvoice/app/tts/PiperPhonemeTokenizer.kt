@@ -41,7 +41,7 @@ class PiperPhonemeTokenizer private constructor(
             val symbol = String(Character.toChars(codePoint))
             val id = symbolToId[symbol]
             if (id == null) {
-                if (!symbol.isWhitespace()) unknown += symbol
+                if (!Character.isWhitespace(codePoint) && !Character.isSpaceChar(codePoint)) unknown += symbol
             } else {
                 ids += id.toLong()
                 ids += padId.toLong()
