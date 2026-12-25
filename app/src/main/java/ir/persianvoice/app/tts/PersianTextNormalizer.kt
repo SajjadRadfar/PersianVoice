@@ -211,7 +211,19 @@ object PersianTextNormalizer {
         if (text.isBlank()) return ""
         var s = Normalizer.normalize(text, Normalizer.Form.NFC)
 
-        // 1. Apply user's custom pronunciation dictionary first (case-insensitive word/phrase match)
+        // 1. Built-in pronunciation overrides for known brand/loanword readings.
+        // Keep these as vowel marks so the Persian G2P receives the intended reading.
+        val pronunciationOverrides = linkedMapOf(
+            "پرشین" to "پِرشیَن",
+            "ویس" to "وُیس",
+        )
+        for ((src, dst) in pronunciationOverrides) {
+            val escaped = Regex.escape(src)
+            val boundary = Regex("(?<![\\p{L}\\p{N}])$escaped(?![\\p{L}\\p{N}])")
+            s = boundary.replace(s, dst)
+        }
+
+        // 2. Apply user's custom pronunciation dictionary (case-insensitive word/phrase match)
         if (customDictionary.isNotEmpty()) {
             for ((src, dst) in customDictionary.entries.sortedByDescending { it.key.length }) {
                 if (src.isBlank()) continue
@@ -225,19 +237,19 @@ object PersianTextNormalizer {
             }
         }
 
-        // 2. Apply built-in English Android/TalkBack UI terms
+        // 3. Apply built-in English Android/TalkBack UI terms
         if (convertEnglishUi) {
             s = Regex("\\b[A-Za-z][A-Za-z0-9\\-]*\\b").replace(s) { m ->
                 BUILTIN_ENGLISH_UI[m.value.lowercase()] ?: m.value
             }
         }
 
-        // 3. Convert numbers, times, percentages, decimals to Persian words
+        // 4. Convert numbers, times, percentages, decimals to Persian words
         if (convertNumbers) {
             s = convertNumbersToPersian(s)
         }
 
-        // 4. Safe Arabic -> Persian character folding (preserve َ ِ ُ ّ diacritics)
+        // 5. Safe Arabic -> Persian character folding (preserve َ ِ ُ ّ diacritics)
         val sb = StringBuilder(s.length)
         for (ch in s) {
             if (ch in DROP_CHARS) continue
